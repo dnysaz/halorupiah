@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Halo Rupiah | Pantau Kurs IDR & Mata Uang Dunia Real-Time</title>
+    <meta name="title" content="Halo Rupiah | Pantau Kurs IDR & Mata Uang Dunia Real-Time">
+    <meta name="description" content="Pantau kurs Rupiah (IDR) terhadap USD dan mata uang kuat Asia & dunia secara real-time. Tampilan cepat, bersih, dan mudah dipantau.">
+    <meta name="keywords" content="kurs rupiah, kurs IDR USD, nilai tukar rupiah, kurs mata uang hari ini, kurs dolar rupiah, kurs asia, kurs dunia">
+    <meta name="robots" content="index, follow">
+    <meta name="language" content="Indonesian">
+    <meta name="author" content="Halo Rupiah">
+
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Halo Rupiah | Kurs Rupiah Real-Time">
+    <meta property="og:description" content="Pantau nilai tukar Rupiah terhadap USD dan mata uang kuat Asia & dunia secara real-time.">
+    <meta property="og:image" content="https://placehold.co/1200x630/dc2626/ffffff?text=Halo+Rupiah">
+
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:title" content="Halo Rupiah | Kurs Rupiah Real-Time">
+    <meta property="twitter:description" content="Pantau nilai tukar Rupiah terhadap USD dan mata uang kuat Asia & dunia secara real-time.">
+    <meta property="twitter:image" content="https://placehold.co/1200x630/dc2626/ffffff?text=Halo+Rupiah">
+
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect rx='14' width='64' height='64' fill='%23dc2626'/%3E%3Ctext x='32' y='38' font-size='28' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ERp%3C/text%3E%3C/svg%3E">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Halo Rupiah",
+      "url": "https://halorupiah.com/",
+      "description": "Terminal pemantau kurs Rupiah (IDR) terhadap mata uang utama dunia secara real-time.",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "All",
+      "offers": { "@type": "Offer", "price": "0" }
+    }
+    </script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lightweight-charts/dist/lightweight-charts.standalone.production.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --brand: #dc2626;
+            --brand-soft: #fef2f2;
+            --ink: #111827;
+            --muted: #6b7280;
+            --line: #e5e7eb;
+            --bg: #fcfefd;
+        }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #ffffff;
+            color: var(--ink);
+        }
+        .mono { font-family: 'JetBrains Mono', monospace; }
+        .side-panel {
+            background-color: #f8fafb;
+            border-bottom: 1px solid var(--line);
+        }
+        @media (min-width: 1024px) {
+            .side-panel { border-bottom: none; border-right: 1px solid var(--line); }
+        }
+        .custom-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f3f4f6; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        .selected-row {
+            background-color: #f0fdfa !important;
+            border-left: 5px solid var(--brand);
+        }
+        @media (min-width: 1024px) {
+            .selected-row { border-left: none; border-right: 5px solid var(--brand); }
+        }
+        #chart-container { min-height: 320px; }
+        .pulse-dot {
+            width: 8px; height: 8px; border-radius: 9999px; background: #dc2626;
+            box-shadow: 0 0 0 rgba(220,38,38,0.65);
+            animation: pulse 1.8s infinite;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(220,38,38,0.65); }
+            70% { box-shadow: 0 0 0 8px rgba(16,185,129,0); }
+            100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); }
+        }
+        .skeleton {
+            background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 37%, #f3f4f6 63%);
+            background-size: 400% 100%;
+            animation: shimmer 1.2s infinite;
+            border-radius: 8px;
+        }
+        @keyframes shimmer {
+            0% { background-position: 100% 0; }
+            100% { background-position: 0 0; }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <nav class="border-b border-gray-200 bg-white/95 backdrop-blur sticky top-0 z-[100]">
+        <div class="max-w-[1600px] mx-auto px-4 md:px-8 py-4 flex justify-between items-center gap-4">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 bg-red-600 rounded-xl flex items-center justify-center shadow-sm flex-shrink-0">
+                    <span class="text-white text-sm font-black">Rp</span>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-lg md:text-2xl font-extrabold tracking-tight text-gray-900 leading-none">
+                        HALO<span class="text-red-600">RUPIAH</span>
+                    </h1>
+                    <p class="text-[10px] md:text-xs text-gray-500 font-semibold tracking-wide uppercase mt-1 truncate">Pantau nilai tukar Rupiah</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 md:gap-3 flex-shrink-0">
+                <div class="hidden sm:flex items-center gap-2 px-3 py-2 bg-gray-50 border border-gray-200 rounded-full">
+                    <span class="pulse-dot"></span>
+                    <span id="live-label" class="text-xs font-bold text-gray-600">Memuat...</span>
+                </div>
+                <button id="btn-refresh" class="flex items-center gap-2 px-3 py-2 bg-red-600 hover:bg-red-700 rounded-full transition-all text-sm font-bold text-white shadow-sm">
+                    <svg id="refresh-icon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    <span class="hidden md:inline">Refresh</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="border-b border-red-100 bg-red-50/70">
+        <div class="max-w-[1600px] mx-auto px-4 md:px-8 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <p class="text-sm text-red-900">
+                <span class="font-bold">Kurs utama:</span> 1 USD = <span id="hero-usd-idr" class="font-extrabold mono">memuat...</span>
+            </p>
+            <p class="text-xs text-red-600">
+                Update terakhir: <span id="last-updated" class="font-semibold mono">-</span>
+            </p>
+        </div>
+    </div>
+    <main class="max-w-[1600px] mx-auto flex flex-col lg:flex-row h-auto lg:h-[calc(100vh-145px)] overflow-hidden">
+
+        <div class="w-full lg:w-[420px] flex flex-col side-panel h-[420px] lg:h-full flex-shrink-0">
+            <div class="p-4 md:p-6 border-b border-gray-200 bg-white">
+                <div class="flex items-center justify-between gap-3 mb-3">
+                    <h2 class="text-sm font-extrabold text-gray-800 uppercase tracking-widest">Daftar Mata Uang</h2>
+                    <span id="currency-count" class="text-[11px] font-bold text-red-600 bg-red-50 px-2 py-1 rounded-md">0 mata uang</span>
+                </div>
+                <input type="text" id="currency-search" placeholder="Cari mata uang (USD, JPY, SGD...)"
+                    class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm md:text-base focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none font-medium">
+                <p class="text-[11px] text-gray-500 mt-3">Menampilkan nilai <span class="font-semibold">Rupiah per 1 unit</span> mata uang.</p>
+            </div>
+
+            <div class="flex-1 overflow-y-auto custom-scrollbar bg-white/50">
+                <table class="w-full text-left border-collapse">
+                    <tbody id="currency-table" class="divide-y divide-gray-100">
+                        <tr><td class="p-6"><div class="skeleton h-10 w-full"></div></td></tr>
+                        <tr><td class="p-6"><div class="skeleton h-10 w-full"></div></td></tr>
+                        <tr><td class="p-6"><div class="skeleton h-10 w-full"></div></td></tr>
+                        <tr><td class="p-6"><div class="skeleton h-10 w-full"></div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-4 md:p-10 custom-scrollbar bg-white">
+            <div id="detail-panel" class="hidden">
+
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 mb-8 border-b-2 border-gray-50 pb-6">
+                    <div class="flex items-center gap-4">
+                        <div id="detail-flag" class="w-14 h-14 md:w-16 md:h-16 rounded-2xl bg-white border-2 border-red-500 flex items-center justify-center text-2xl md:text-3xl shadow-sm flex-shrink-0">
+                            $
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2 mb-1">
+                                <h2 id="detail-name" class="text-3xl md:text-5xl font-extrabold text-gray-900 tracking-tight leading-none">US Dollar</h2>
+                                <span id="detail-code-pill" class="px-2.5 py-1 rounded-md bg-gray-100 text-gray-600 text-xs font-bold mono">USD</span>
+                            </div>
+                            <p id="detail-pair" class="text-sm md:text-base font-bold text-gray-400 uppercase tracking-widest mono">USD / IDR</p>
+                            <p id="detail-region" class="text-xs text-gray-500 mt-2 font-medium">Mata uang utama dunia</p>
+                        </div>
+                    </div>
+                    <div class="w-full md:w-auto flex justify-between md:flex-col md:text-right items-center md:items-end gap-3">
+                        <div>
+                            <p class="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-1">Nilai saat ini</p>
+                            <div id="detail-price" class="text-2xl md:text-5xl font-bold mono text-gray-900 tracking-tight">Rp0</div>
+                        </div>
+                        <div id="detail-change" class="text-sm md:text-base font-black px-3 py-1.5 rounded-lg bg-gray-100 text-gray-600">0,00%</div>
+                    </div>
+                </div>
+
+                <div id="stats-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5 mb-8"></div>
+
+                <div class="border-2 border-gray-100 rounded-2xl overflow-hidden mb-8 bg-white">
+                    <div class="px-4 md:px-6 py-4 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gray-50/60">
+                        <div>
+                            <h3 class="text-sm md:text-base font-black text-gray-900 uppercase tracking-widest">Grafik Kurs</h3>
+                            <p id="chart-subtitle" class="text-xs text-gray-500 mt-1">Pergerakan USD/IDR</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button data-range="7" class="range-btn px-3 py-1.5 text-xs font-bold rounded-lg border border-gray-200 bg-white text-gray-600 hover:border-red-400">7H</button>
+                            <button data-range="30" class="range-btn px-3 py-1.5 text-xs font-bold rounded-lg border border-red-600 bg-red-600 text-white">30H</button>
+                            <button data-range="90" class="range-btn px-3 py-1.5 text-xs font-bold rounded-lg border border-gray-200 bg-white text-gray-600 hover:border-red-400">90H</button>
+                        </div>
+                    </div>
+                    <div id="chart-container" class="w-full"></div>
+                    <div id="chart-status" class="px-4 md:px-6 py-3 text-xs text-gray-500 border-t border-gray-100 bg-white">
+                        Memuat data grafik...
+                    </div>
+                </div>
+
+                <div class="mb-8">
+                    <div class="flex items-center justify-between gap-3 mb-5">
+                        <h3 class="text-sm md:text-base font-black text-gray-900 uppercase tracking-widest border-l-4 border-red-600 pl-4">Mata Uang Lainnya</h3>
+                        <span class="text-xs text-gray-500">Klik untuk lihat detail</span>
+                    </div>
+                    <div id="quick-cards" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+                </div>
+
+                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-5 md:p-6">
+                    <div class="flex items-start gap-3">
+                        <div class="w-9 h-9 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center flex-shrink-0 mt-0.5">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M12 18a6 6 0 100-12 6 6 0 000 12z"></path></svg>
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-extrabold text-amber-900 mb-1">Catatan Penting</h4>
+                            <p class="text-xs md:text-sm text-amber-800 leading-relaxed">
+                                Angka yang ditampilkan adalah <strong>kurs referensi pasar menengah (mid-market)</strong> untuk keperluan pemantauan. 
+                                Kurs beli/jual di bank, money changer, atau aplikasi pembayaran bisa berbeda karena spread dan biaya layanan.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div id="empty-state" class="h-full min-h-[400px] flex flex-col items-center justify-center text-center">
+                <div class="w-20 h-20 bg-red-50 rounded-full flex items-center justify-center mb-4">
+                    <svg class="w-10 h-10 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-10v2m0 8v2m9-6a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900">Pilih Mata Uang</h3>
+                <p class="text-gray-500 text-sm px-6 mt-2 max-w-md">Pilih mata uang dari daftar untuk melihat kurs Rupiah, perubahan, dan grafik pergerakan.</p>
+            </div>
+        </div>
+    </main>
+    <footer class="border-t border-gray-200 bg-gray-50">
+        <div class="max-w-[1600px] mx-auto px-6 md:px-8 py-10">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+
+                <div class="space-y-4">
+                    <div class="flex items-center gap-2 opacity-60">
+                        <div class="w-6 h-4 bg-red-600 rounded-sm"></div>
+                        <span class="text-xs font-black uppercase tracking-[0.2em] text-gray-600">Sumber Data</span>
+                    </div>
+                    <p class="text-sm text-gray-500 leading-relaxed max-w-md">
+                        <strong class="text-gray-700">Halo Rupiah</strong> menampilkan data kurs referensi dari penyedia publik.
+                        Nilai tukar diperbarui secara berkala melalui <strong>ExchangeRate-API (Open Access)</strong> dan
+                        data riwayat grafik menggunakan <strong>Frankfurter</strong> (sumber bank sentral Eropa).
+                    </p>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="flex items-center gap-2 opacity-60">
+                        <div class="w-6 h-4 bg-amber-500 rounded-sm"></div>
+                        <span class="text-xs font-black uppercase tracking-[0.2em] text-amber-700">Disclaimer</span>
+                    </div>
+                    <p class="text-xs text-gray-500 leading-relaxed">
+                        Informasi di situs ini hanya untuk tujuan informasi dan pemantauan. 
+                        Halo Rupiah tidak memberikan saran keuangan, investasi, atau perdagangan.
+                        Selalu cek kurs resmi di bank/lembaga keuangan sebelum melakukan transaksi.
+                    </p>
+                </div>
+            </div>
+
+            <div class="mt-10 pt-6 border-t border-gray-200 flex flex-col md:flex-row justify-between items-center gap-4">
+                <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                    &copy; 2026 Halo Rupiah. Pantau kurs dengan tenang.
+                </p>
+                <div class="flex flex-wrap gap-3 justify-center">
+                    <span id="api-status" class="text-[10px] font-bold text-red-700 bg-red-50 px-2 py-1 rounded border border-red-100">STATUS DATA: MEMUAT</span>
+                    <span class="text-[10px] font-bold text-gray-400 uppercase">Fokus: IDR / USD &amp; Mata Uang Utama</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
